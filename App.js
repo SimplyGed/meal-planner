@@ -122,6 +122,19 @@ const ThemeContext = createContext({ colors: LIGHT, isDark: false, themeMode: 's
 const useTheme = () => useContext(ThemeContext);
 
 // ─── Storage helpers ─────────────────────────────────────────────────
+function saveWithRetry(key, value, label) {
+  const attempt = () => AsyncStorage.setItem(key, JSON.stringify(value)).catch((e) => {
+    console.error(`Failed to save ${label}`, e);
+    return new Promise((resolve) => {
+      Alert.alert('Save Error', `Your ${label} could not be saved.`, [
+        { text: 'Dismiss', style: 'cancel', onPress: resolve },
+        { text: 'Retry', onPress: () => attempt().then(resolve) },
+      ]);
+    });
+  });
+  return attempt();
+}
+
 async function loadMeals() {
   try {
     const json = await AsyncStorage.getItem(MEALS_KEY);
@@ -132,7 +145,7 @@ async function loadMeals() {
 }
 
 async function saveMeals(meals) {
-  try { await AsyncStorage.setItem(MEALS_KEY, JSON.stringify(meals)); } catch (e) {}
+  return saveWithRetry(MEALS_KEY, meals, 'meals');
 }
 
 async function loadPlan() {
@@ -143,7 +156,7 @@ async function loadPlan() {
 }
 
 async function savePlan(plan) {
-  try { await AsyncStorage.setItem(PLAN_KEY, JSON.stringify(plan)); } catch (e) {}
+  return saveWithRetry(PLAN_KEY, plan, 'meal plan');
 }
 
 // ─── Meals Screen ────────────────────────────────────────────────────
@@ -302,6 +315,10 @@ function PlanScreen({ refreshKey }) {
     DAYS.forEach((day, i) => { newPlan[day] = selected[i].name; });
     setPlan(newPlan);
     await savePlan(newPlan);
+    const verified = await loadPlan();
+    if (JSON.stringify(verified) !== JSON.stringify(newPlan)) {
+      Alert.alert('Warning', 'Your meal plan may not have saved correctly. Please try generating again.');
+    }
   };
 
   const openPicker = (day) => { setSelectedDay(day); setPickerVisible(true); };
@@ -415,10 +432,10 @@ function GroceryScreen({ refreshKey }) {
     load();
   }, [refreshKey]);
 
-  const saveExtras = async (val) => { setExtraItems(val); try { await AsyncStorage.setItem(GROCERY_EXTRAS_KEY, JSON.stringify(val)); } catch (e) {} };
-  const saveRemoved = async (val) => { setRemovedItems(val); try { await AsyncStorage.setItem(GROCERY_REMOVED_KEY, JSON.stringify(val)); } catch (e) {} };
-  const saveOrder = async (val) => { setCustomOrder(val); try { await AsyncStorage.setItem(GROCERY_ORDER_KEY, JSON.stringify(val)); } catch (e) {} };
-  const saveChecked = async (val) => { setCheckedItems(val); try { await AsyncStorage.setItem(GROCERY_CHECKED_KEY, JSON.stringify(val)); } catch (e) {} };
+  const saveExtras = async (val) => { setExtraItems(val); await saveWithRetry(GROCERY_EXTRAS_KEY, val, 'grocery list'); };
+  const saveRemoved = async (val) => { setRemovedItems(val); await saveWithRetry(GROCERY_REMOVED_KEY, val, 'grocery list'); };
+  const saveOrder = async (val) => { setCustomOrder(val); await saveWithRetry(GROCERY_ORDER_KEY, val, 'grocery list'); };
+  const saveChecked = async (val) => { setCheckedItems(val); await saveWithRetry(GROCERY_CHECKED_KEY, val, 'grocery list'); };
 
   const buildMealIngredients = () => {
     if (plan == null || meals.length === 0) return { mealItems: [], missingCount: 0 };
