@@ -76,6 +76,11 @@ export const s = StyleSheet.create({
   radio: { width: 22, height: 22, borderRadius: 11, borderWidth: 2, alignItems: 'center', justifyContent: 'center' },
   radioInner: { width: 12, height: 12, borderRadius: 6 },
 
+  // Assignments
+  assignmentDayRow: { flexDirection: 'row', alignItems: 'center', paddingVertical: 14, paddingHorizontal: 16, borderBottomWidth: 1 },
+  assignmentSummary: { fontSize: 14, marginRight: 8 },
+  pickerNote: { fontSize: 13, paddingHorizontal: 20, paddingVertical: 10 },
+
   // Tab bar
   tabBar: { flexDirection: 'row', borderTopWidth: 1, paddingBottom: 6, paddingTop: 8 },
   tab: { flex: 1, alignItems: 'center', justifyContent: 'center' },

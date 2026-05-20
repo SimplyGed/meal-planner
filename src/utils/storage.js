@@ -1,6 +1,6 @@
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { Alert } from 'react-native';
-import { MEALS_KEY, PLAN_KEY, DEFAULT_MEALS } from '../constants';
+import { MEALS_KEY, PLAN_KEY, ASSIGNMENTS_KEY, DEFAULT_MEALS } from '../constants';
 
 export function saveWithRetry(key, value, label) {
   const attempt = () => AsyncStorage.setItem(key, JSON.stringify(value)).catch((e) => {
@@ -37,4 +37,15 @@ export async function loadPlan() {
 
 export async function savePlan(plan) {
   return saveWithRetry(PLAN_KEY, plan, 'meal plan');
+}
+
+export async function loadAssignments() {
+  try {
+    const json = await AsyncStorage.getItem(ASSIGNMENTS_KEY);
+    return json !== null ? JSON.parse(json) : null;
+  } catch (e) { return null; }
+}
+
+export async function saveAssignments(assignments) {
+  return saveWithRetry(ASSIGNMENTS_KEY, assignments, 'meal assignments');
 }

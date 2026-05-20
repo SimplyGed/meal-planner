@@ -10,6 +10,7 @@ import PlanScreen from './src/screens/PlanScreen';
 import MealsScreen from './src/screens/MealsScreen';
 import GroceryScreen from './src/screens/GroceryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
+import AssignmentsScreen from './src/screens/AssignmentsScreen';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('plan');
@@ -77,6 +78,8 @@ export default function App() {
               <PlanScreen refreshKey={refreshKey} />
             ) : activeTab === 'meals' ? (
               <MealsScreen onMealsChanged={handleMealsChanged} />
+            ) : activeTab === 'assignments' ? (
+              <AssignmentsScreen refreshKey={refreshKey} />
             ) : activeTab === 'grocery' ? (
               <GroceryScreen refreshKey={refreshKey} />
             ) : (
@@ -92,6 +95,10 @@ export default function App() {
             <TouchableOpacity style={s.tab} onPress={() => setActiveTab('meals')}>
               <Text style={s.tabIcon}>{'\uD83C\uDF7D'}</Text>
               <Text style={[s.tabLabel, { color: activeTab === 'meals' ? colors.accent : colors.tabInactive }]}>My Meals</Text>
+            </TouchableOpacity>
+            <TouchableOpacity style={s.tab} onPress={() => setActiveTab('assignments')}>
+              <Text style={s.tabIcon}>{'\uD83D\uDCCC'}</Text>
+              <Text style={[s.tabLabel, { color: activeTab === 'assignments' ? colors.accent : colors.tabInactive }]}>Assign Days</Text>
             </TouchableOpacity>
             <TouchableOpacity style={s.tab} onPress={() => setActiveTab('grocery')}>
               <Text style={s.tabIcon}>{'\uD83D\uDED2'}</Text>

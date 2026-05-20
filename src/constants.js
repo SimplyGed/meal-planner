@@ -6,6 +6,7 @@ export const GROCERY_REMOVED_KEY = '@mealplanner_grocery_removed';
 export const GROCERY_CHECKED_KEY = '@mealplanner_grocery_checked';
 export const THEME_KEY = '@mealplanner_theme';
 export const THEME_MODE_KEY = '@mealplanner_theme_mode'; // "light" | "dark" | "system"
+export const ASSIGNMENTS_KEY = '@mealplanner_assignments';
 
 export const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
 

@@ -1,7 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { View, Text, TouchableOpacity, ScrollView, FlatList, Alert, Modal } from 'react-native';
 import { useTheme } from '../theme';
-import { loadMeals, loadPlan, savePlan } from '../utils/storage';
+import { loadMeals, loadPlan, savePlan, loadAssignments } from '../utils/storage';
 import { DAYS } from '../constants';
 import { s } from '../styles';
 
@@ -9,20 +9,55 @@ export default function PlanScreen({ refreshKey }) {
   const { colors } = useTheme();
   const [meals, setMeals] = useState([]);
   const [plan, setPlan] = useState(null);
+  const [assignments, setAssignments] = useState({});
   const [pickerVisible, setPickerVisible] = useState(false);
   const [selectedDay, setSelectedDay] = useState(null);
 
-  useEffect(() => { loadMeals().then(setMeals); loadPlan().then(setPlan); }, [refreshKey]);
+  useEffect(() => {
+    loadMeals().then(setMeals);
+    loadPlan().then(setPlan);
+    loadAssignments().then((a) => setAssignments(a || {}));
+  }, [refreshKey]);
 
   const generatePlan = async () => {
-    if (meals.length < 7) {
-      Alert.alert('Not Enough Meals', 'You need at least 7 meals to generate a weekly plan. You currently have ' + meals.length + '. Go to the Meals tab to add more.');
+    const mealNames = new Set(meals.map((m) => m.name));
+    const effective = {};
+    DAYS.forEach((day) => {
+      effective[day] = (assignments[day] || []).filter((name) => mealNames.has(name));
+    });
+
+    const unassignedDays = DAYS.filter((day) => effective[day].length === 0);
+    if (unassignedDays.length > 0 && meals.length < unassignedDays.length) {
+      Alert.alert('Not Enough Meals', 'You need at least ' + unassignedDays.length + ' meals for the ' + unassignedDays.length + ' unassigned days. You currently have ' + meals.length + '. Go to the Meals tab to add more.');
       return;
     }
-    const shuffled = [...meals].sort(() => Math.random() - 0.5);
-    const selected = shuffled.slice(0, 7);
+
     const newPlan = {};
-    DAYS.forEach((day, i) => { newPlan[day] = selected[i].name; });
+    const usedNames = new Set();
+
+    DAYS.forEach((day) => {
+      if (effective[day].length > 0) {
+        const pick = effective[day][Math.floor(Math.random() * effective[day].length)];
+        newPlan[day] = pick;
+        usedNames.add(pick);
+      }
+    });
+
+    const pool = meals.filter((m) => !usedNames.has(m.name));
+    const shuffled = [...pool].sort(() => Math.random() - 0.5);
+    let poolIndex = 0;
+    DAYS.forEach((day) => {
+      if (!newPlan[day]) {
+        if (poolIndex < shuffled.length) {
+          newPlan[day] = shuffled[poolIndex].name;
+          poolIndex++;
+        } else {
+          const fallback = meals[Math.floor(Math.random() * meals.length)];
+          newPlan[day] = fallback.name;
+        }
+      }
+    });
+
     setPlan(newPlan);
     await savePlan(newPlan);
     const verified = await loadPlan();
@@ -49,7 +84,17 @@ export default function PlanScreen({ refreshKey }) {
     ]);
   };
 
-  const sortedMealNames = meals.map((m) => m.name).sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  const pickerMealNames = useMemo(() => {
+    const validAssignments = selectedDay && assignments[selectedDay]
+      ? assignments[selectedDay].filter((name) => meals.some((m) => m.name === name))
+      : [];
+    const source = validAssignments.length > 0
+      ? validAssignments
+      : meals.map((m) => m.name);
+    return source.sort((a, b) => a.toLowerCase().localeCompare(b.toLowerCase()));
+  }, [selectedDay, assignments, meals]);
+
+  const pickerIsFiltered = selectedDay && assignments[selectedDay] && assignments[selectedDay].filter((name) => meals.some((m) => m.name === name)).length > 0;
 
   return (
     <View style={[s.screenContainer, { paddingHorizontal: 20, paddingTop: 16 }]}>
@@ -98,7 +143,8 @@ export default function PlanScreen({ refreshKey }) {
               <Text style={[s.modalTitle, { color: colors.text }]}>{selectedDay != null ? 'Pick meal for ' + selectedDay : 'Pick a meal'}</Text>
               <TouchableOpacity onPress={closePicker}><Text style={{ fontSize: 16, fontWeight: '600', color: colors.accent }}>Done</Text></TouchableOpacity>
             </View>
-            <FlatList data={sortedMealNames} keyExtractor={(item, index) => item + '-' + index} contentContainerStyle={s.modalList}
+            {pickerIsFiltered ? <Text style={[s.pickerNote, { color: colors.textMuted }]}>Showing assigned meals for {selectedDay}</Text> : null}
+            <FlatList data={pickerMealNames} keyExtractor={(item, index) => item + '-' + index} contentContainerStyle={s.modalList}
               renderItem={({ item }) => {
                 const isCurrent = plan != null && selectedDay != null && plan[selectedDay] === item;
                 return (
