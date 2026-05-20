@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, TextInput, TouchableOpacity, FlatList, Alert, KeyboardAvoidingView, Platform } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, FlatList, Alert, KeyboardAvoidingView, Platform, Share } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTheme } from '../theme';
 import { loadMeals, loadPlan, saveWithRetry } from '../utils/storage';
@@ -117,6 +117,14 @@ export default function GroceryScreen({ refreshKey }) {
     ]);
   };
 
+  const shareList = async () => {
+    const lines = groceryList.map((item) => '- ' + item.name);
+    const message = 'Grocery List\n\n' + lines.join('\n');
+    try {
+      await Share.share({ message });
+    } catch (_) {}
+  };
+
   const checkedCount = Object.keys(checkedItems).length;
   const isAddDisabled = newItem.trim().length === 0;
 
@@ -144,7 +152,10 @@ export default function GroceryScreen({ refreshKey }) {
 
       <View style={s.groceryActions}>
         {checkedCount > 0 ? <TouchableOpacity onPress={clearChecked}><Text style={{ fontSize: 14, color: colors.accent, fontWeight: '500' }}>Uncheck all</Text></TouchableOpacity> : <View />}
-        <TouchableOpacity onPress={resetList}><Text style={{ fontSize: 14, color: colors.textFaint, fontWeight: '500' }}>Reset list</Text></TouchableOpacity>
+        <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+          {totalCount > 0 ? <TouchableOpacity onPress={shareList} style={{ marginRight: 16 }}><Text style={{ fontSize: 14, color: colors.accent, fontWeight: '500' }}>Share</Text></TouchableOpacity> : null}
+          <TouchableOpacity onPress={resetList}><Text style={{ fontSize: 14, color: colors.textFaint, fontWeight: '500' }}>Reset list</Text></TouchableOpacity>
+        </View>
       </View>
 
       <FlatList data={groceryList} keyExtractor={(item) => item.name.toLowerCase()} contentContainerStyle={s.listContent}
