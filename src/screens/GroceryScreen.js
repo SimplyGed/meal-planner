@@ -122,19 +122,6 @@ export default function GroceryScreen({ refreshKey }) {
 
   if (!loaded) return <View style={s.screenContainer} />;
 
-  if (plan == null) {
-    return (
-      <View style={[s.screenContainer, { paddingHorizontal: 20, paddingTop: 16 }]}>
-        <Text style={[s.screenTitle, { color: colors.text }]}>Grocery List</Text>
-        <View style={s.emptyState}>
-          <Text style={s.emptyIcon}>{'\uD83D\uDED2'}</Text>
-          <Text style={[s.emptyTitle, { color: colors.textSecondary }]}>No Plan Yet</Text>
-          <Text style={[s.emptyText, { color: colors.textMuted }]}>Generate a meal plan first, then come here to see your grocery list.</Text>
-        </View>
-      </View>
-    );
-  }
-
   return (
     <KeyboardAvoidingView style={[s.screenContainer, { paddingHorizontal: 20, paddingTop: 16 }]} behavior={Platform.OS === 'ios' ? 'padding' : undefined}>
       <Text style={[s.screenTitle, { color: colors.text }]}>Grocery List</Text>
