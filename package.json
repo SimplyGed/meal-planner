@@ -6,7 +6,11 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
-    "web": "expo start --web"
+    "web": "expo start --web",
+    "build:preview": "npm version patch && npx eas-cli build -p android --profile preview ",
+    "build:production": "npm version patch && npx eas-cli build -p android --profile production ",
+    "version": "node scripts/sync-version.js && git add app.json",
+    "eas-build-pre-install": "node scripts/sync-version.js"
   },
   "dependencies": {
     "@react-native-async-storage/async-storage": "^2.2.0",
