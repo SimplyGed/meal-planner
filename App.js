@@ -11,6 +11,7 @@ import MealsScreen from './src/screens/MealsScreen';
 import GroceryScreen from './src/screens/GroceryScreen';
 import SettingsScreen from './src/screens/SettingsScreen';
 import AssignmentsScreen from './src/screens/AssignmentsScreen';
+import SplashScreen from './src/screens/SplashScreen';
 
 export default function App() {
   const [activeTab, setActiveTab] = useState('plan');
@@ -65,7 +66,7 @@ export default function App() {
   const colors = isDark ? DARK : LIGHT;
   const themeValue = useMemo(() => ({ colors, isDark, themeMode, setThemeMode }), [colors, isDark, themeMode, setThemeMode]);
 
-  if (!themeLoaded) return null;
+  if (!themeLoaded) return <SplashScreen />;
 
   return (
     <SafeAreaProvider>

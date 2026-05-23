@@ -1,7 +1,10 @@
 import React from 'react';
 import { View, Text, TouchableOpacity } from 'react-native';
+import Constants from 'expo-constants';
 import { useTheme } from '../theme';
 import { s } from '../styles';
+
+const version = Constants.expoConfig?.version ?? '1.0.0';
 
 export default function SettingsScreen() {
   const { colors, isDark, themeMode, setThemeMode } = useTheme();
@@ -49,6 +52,11 @@ export default function SettingsScreen() {
         {themeMode === 'system'
           ? 'Currently using ' + (isDark ? 'dark' : 'light') + ' mode based on your device settings.'
           : 'The app will always use ' + themeMode + ' mode regardless of device settings.'}
+      </Text>
+
+      <View style={{ flex: 1 }} />
+      <Text style={{ fontSize: 13, color: colors.textFaint, textAlign: 'center', paddingBottom: 16 }}>
+        Version {version}
       </Text>
     </View>
   );
